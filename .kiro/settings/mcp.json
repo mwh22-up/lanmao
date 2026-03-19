@@ -1,0 +1,26 @@
+{
+  "mcpServers": {
+    "GitLab": {
+      "command": "C:\\Program Files\\nodejs\\npx.cmd",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://gitlab-ex.mcd.com.cn/api/v4/mcp"
+      ],
+      "disabled": true,
+      "autoApprove": []
+    },
+    "mcp-atlassian": {
+      "command": "uvx",
+      "args": [
+        "mcp-atlassian"
+      ],
+      "env": {
+        "CONFLUENCE_URL": "https://pmo.mcd.com.cn/confluence",
+        "CONFLUENCE_PERSONAL_TOKEN": "${CONFLUENCE_PAT}"
+      },
+      "disabled": true,
+      "autoApprove": []
+    }
+  }
+}
