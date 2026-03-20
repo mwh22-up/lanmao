@@ -48,39 +48,54 @@ export default function TrashList() {
   };
 
   return (
-    <div>
-      <h2 className="text-xl font-semibold text-gray-800 mb-6">回收站</h2>
+    <div className="animate-slide-up">
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-gray-800">回收站</h2>
+        <p className="text-sm text-gray-400 mt-1">已删除的笔记将在 30 天后自动清理</p>
+      </div>
 
       {notes.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">回收站为空</div>
+        <div className="text-center py-20 animate-fade-in">
+          <div className="text-5xl mb-4">🗑️</div>
+          <p className="text-gray-400">回收站为空</p>
+        </div>
       ) : (
-        <div className="space-y-2">
-          {notes.map((note) => {
+        <div className="space-y-3">
+          {notes.map((note, i) => {
             const days = daysUntilCleanup(note.deletedAt);
             return (
               <div
                 key={note.id}
-                className="bg-white border border-gray-200 rounded-lg p-4 flex items-center justify-between"
+                className="card-modern flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                style={{ animationDelay: `${i * 50}ms` }}
               >
-                <div>
-                  <h3 className="text-sm font-medium text-gray-600">
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold text-gray-600 truncate">
                     {note.title || '无标题'}
                   </h3>
                   <p className="text-xs text-gray-400 mt-1">
-                    删除于: {note.deletedAt ? new Date(note.deletedAt).toLocaleDateString() : '未知'}
-                    {days !== null && ` · ${days}天后自动清理`}
+                    删除于 {note.deletedAt ? new Date(note.deletedAt).toLocaleDateString() : '未知'}
+                    {days !== null && (
+                      <span className={`ml-2 ${days <= 7 ? 'text-orange-400' : ''}`}>
+                        · {days} 天后自动清理
+                      </span>
+                    )}
                   </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 shrink-0">
                   <button
                     onClick={() => handleRestore(note.id)}
-                    className="text-xs px-3 py-1.5 bg-green-50 text-green-700 rounded-md hover:bg-green-100"
+                    className="text-xs px-4 py-2 bg-emerald-50 text-emerald-600 rounded-xl font-medium
+                             hover:bg-emerald-100 active:scale-[0.98] transition-all duration-150
+                             border border-emerald-100/50"
                   >
                     恢复
                   </button>
                   <button
                     onClick={() => setDeleteTarget(note)}
-                    className="text-xs px-3 py-1.5 bg-red-50 text-red-700 rounded-md hover:bg-red-100"
+                    className="text-xs px-4 py-2 bg-red-50 text-red-500 rounded-xl font-medium
+                             hover:bg-red-100 active:scale-[0.98] transition-all duration-150
+                             border border-red-100/50"
                   >
                     永久删除
                   </button>
@@ -94,7 +109,7 @@ export default function TrashList() {
       <ConfirmDialog
         open={!!deleteTarget}
         title="永久删除"
-        message={`确定要永久删除"${deleteTarget?.title || '无标题'}"吗？此操作不可撤销。`}
+        message={`确定要永久删除「${deleteTarget?.title || '无标题'}」吗？此操作不可撤销。`}
         confirmLabel="永久删除"
         onConfirm={handlePermanentDelete}
         onCancel={() => setDeleteTarget(null)}

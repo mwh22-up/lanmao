@@ -21,7 +21,7 @@ export default function SearchBar({
 }: SearchBarProps) {
   return (
     <div className={`relative ${className}`}>
-      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">
+      <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm pointer-events-none">
         🔍
       </span>
       <input
@@ -29,13 +29,15 @@ export default function SearchBar({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+        className="input-modern pl-10 pr-9"
         aria-label={placeholder}
       />
       {value && (
         <button
           onClick={() => onChange('')}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600
+                     w-5 h-5 flex items-center justify-center rounded-full hover:bg-gray-100
+                     transition-all duration-150"
           aria-label="清除搜索"
         >
           ✕

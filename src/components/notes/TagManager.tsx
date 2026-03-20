@@ -34,14 +34,11 @@ export default function TagManager({ tags, onAdd, onRemove, maxTags = 10 }: TagM
   return (
     <div className="flex flex-wrap items-center gap-2">
       {tags.map((tag) => (
-        <span
-          key={tag}
-          className="inline-flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-700 text-xs rounded-full"
-        >
+        <span key={tag} className="tag-pill animate-scale-in">
           {tag}
           <button
             onClick={() => onRemove(tag)}
-            className="hover:text-blue-900"
+            className="hover:text-indigo-800 transition-colors ml-0.5"
             aria-label={`删除标签 ${tag}`}
           >
             ✕
@@ -56,7 +53,9 @@ export default function TagManager({ tags, onAdd, onRemove, maxTags = 10 }: TagM
           onKeyDown={handleKeyDown}
           onBlur={handleAdd}
           placeholder="添加标签..."
-          className="text-xs px-2 py-1 border border-gray-200 rounded-full w-24 focus:outline-none focus:ring-1 focus:ring-blue-400"
+          className="text-xs px-3 py-1.5 bg-gray-50/80 border border-gray-200/60 rounded-full w-28
+                     focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-300
+                     transition-all duration-200 placeholder-gray-400"
           aria-label="添加标签"
         />
       )}

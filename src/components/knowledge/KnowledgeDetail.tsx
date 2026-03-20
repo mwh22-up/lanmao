@@ -21,35 +21,43 @@ export default function KnowledgeDetail() {
   }, [id]);
 
   if (!entry) {
-    return <div className="text-center py-12 text-gray-400">加载中...</div>;
+    return (
+      <div className="flex items-center justify-center py-20 animate-pulse-soft">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-indigo-200 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-gray-400">加载中...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-3xl mx-auto">
+    <div className="max-w-3xl mx-auto animate-fade-in">
       <button
         onClick={() => navigate('/knowledge')}
-        className="text-sm text-blue-600 hover:text-blue-800 mb-4"
+        className="inline-flex items-center gap-1 text-sm text-indigo-500 hover:text-indigo-700 mb-6 group transition-colors"
       >
-        ← 返回知识库
+        <span className="group-hover:-translate-x-0.5 transition-transform">←</span> 返回知识库
       </button>
 
       <h2 className="text-2xl font-bold text-gray-900 mb-2">{entry.title}</h2>
-      <p className="text-xs text-gray-400 mb-4">
-        {entry.metadata.wordCount} 字 · 
-        解析于 {new Date(entry.metadata.parseDate).toLocaleDateString()}
+      <p className="text-xs text-gray-400 mb-6">
+        {entry.metadata.wordCount} 字 · 解析于 {new Date(entry.metadata.parseDate).toLocaleDateString()}
         {entry.metadata.pageCount ? ` · ${entry.metadata.pageCount} 页` : ''}
       </p>
 
       {entry.summary && (
-        <div className="bg-blue-50 border border-blue-100 rounded-lg p-4 mb-6">
-          <h3 className="text-sm font-medium text-blue-800 mb-1">摘要</h3>
-          <p className="text-sm text-blue-700">{entry.summary}</p>
+        <div className="bg-gradient-to-r from-indigo-50/80 to-purple-50/60 border border-indigo-100/50 rounded-2xl p-5 mb-8">
+          <h3 className="text-sm font-semibold text-indigo-700 mb-2">📋 摘要</h3>
+          <p className="text-sm text-indigo-600/80 leading-relaxed">{entry.summary}</p>
         </div>
       )}
 
-      <div className="space-y-4">
+      <div className="space-y-5">
         {entry.sections.map((section, i) => (
-          <SectionView key={i} section={section} />
+          <div key={i} className="animate-slide-up" style={{ animationDelay: `${i * 80}ms` }}>
+            <SectionView section={section} />
+          </div>
         ))}
       </div>
     </div>
@@ -61,14 +69,14 @@ function SectionView({ section }: { section: DocumentSection }) {
 
   return (
     <div className="mb-3">
-      <HeadingTag className="font-semibold text-gray-800 mb-1">
+      <HeadingTag className="font-semibold text-gray-800 mb-1.5">
         {section.heading}
       </HeadingTag>
       {section.content && (
-        <p className="text-sm text-gray-600 whitespace-pre-wrap">{section.content}</p>
+        <p className="text-sm text-gray-600 whitespace-pre-wrap leading-relaxed">{section.content}</p>
       )}
       {section.children?.map((child, i) => (
-        <div key={i} className="ml-4 mt-2">
+        <div key={i} className="ml-5 mt-3 pl-4 border-l-2 border-indigo-100/60">
           <SectionView section={child} />
         </div>
       ))}

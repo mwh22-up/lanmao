@@ -30,33 +30,32 @@ export default function KnowledgeSearchResults() {
 
   return (
     <div>
-      <SearchBar
-        value={query}
-        onChange={handleSearch}
-        placeholder="搜索知识库..."
-        className="mb-4"
-      />
+      <SearchBar value={query} onChange={handleSearch} placeholder="搜索知识库..." className="mb-6" />
 
       {searched && results.length === 0 && (
-        <div className="text-center py-8 text-gray-400 text-sm">
+        <div className="text-center py-12 text-gray-400 text-sm animate-fade-in">
           未找到相关内容，请尝试其他关键词
         </div>
       )}
 
-      <div className="space-y-2">
+      <div className="space-y-3">
         {results.map((r, i) => (
           <button
             key={`${r.entryId}-${i}`}
             onClick={() => navigate(`/knowledge/${r.entryId}`)}
-            className="w-full text-left bg-white border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-shadow"
+            className="w-full text-left card-modern hover-lift animate-slide-up"
+            style={{ animationDelay: `${i * 50}ms` }}
           >
-            <h3 className="text-sm font-medium text-gray-800">{r.title}</h3>
-            <p className="text-xs text-gray-500 mt-1">
+            <h3 className="text-sm font-semibold text-gray-800">{r.title}</h3>
+            <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">
               <HighlightedText text={r.matchedText} highlights={r.highlights} />
             </p>
-            <span className="text-xs text-gray-300 mt-1 inline-block">
-              相关度: {((1 - r.score) * 100).toFixed(0)}%
-            </span>
+            <div className="mt-2">
+              <span className="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full
+                             bg-indigo-50 text-indigo-500 border border-indigo-100/50 font-medium">
+                相关度 {((1 - r.score) * 100).toFixed(0)}%
+              </span>
+            </div>
           </button>
         ))}
       </div>
@@ -76,7 +75,7 @@ function HighlightedText({ text, highlights }: { text: string; highlights: Highl
       parts.push(text.slice(lastEnd, h.start));
     }
     parts.push(
-      <mark key={i} className="bg-yellow-200 text-yellow-900 rounded px-0.5">
+      <mark key={i} className="bg-amber-200/60 text-amber-900 rounded px-0.5">
         {text.slice(h.start, h.end + 1)}
       </mark>,
     );

@@ -22,7 +22,6 @@ interface NoteEditorProps {
   onTitleChange?: (title: string) => void;
 }
 
-/** Slash command menu items */
 const slashCommands = [
   { label: '标题1', icon: 'H1', action: (editor: any) => editor.chain().focus().toggleHeading({ level: 1 }).run() },
   { label: '标题2', icon: 'H2', action: (editor: any) => editor.chain().focus().toggleHeading({ level: 2 }).run() },
@@ -50,7 +49,6 @@ export default function NoteEditor({ noteId, initialContent = '', initialTitle =
     ],
     content: initialContent,
     onUpdate: ({ editor: ed }) => {
-      // Check for slash command trigger
       const { from } = ed.state.selection;
       const textBefore = ed.state.doc.textBetween(Math.max(0, from - 20), from, '\n');
       const slashMatch = textBefore.match(/\/([^\s/]*)$/);
@@ -80,7 +78,6 @@ export default function NoteEditor({ noteId, initialContent = '', initialTitle =
     onTitleChange?.(e.target.value);
   };
 
-  // Update title in DB when it changes (debounced via content change)
   useEffect(() => {
     if (title !== initialTitle) {
       updateNote(noteId, { title }).catch(() => {});
@@ -89,7 +86,6 @@ export default function NoteEditor({ noteId, initialContent = '', initialTitle =
 
   const executeSlashCommand = (cmd: (typeof slashCommands)[0]) => {
     if (!editor) return;
-    // Remove the slash text
     const { from } = editor.state.selection;
     const textBefore = editor.state.doc.textBetween(Math.max(0, from - 20), from, '\n');
     const slashMatch = textBefore.match(/\/([^\s/]*)$/);
@@ -108,73 +104,69 @@ export default function NoteEditor({ noteId, initialContent = '', initialTitle =
 
   return (
     <div className="max-w-3xl mx-auto">
-      {/* Title input */}
+      {/* Title */}
       <input
         type="text"
         value={title}
         onChange={handleTitleChange}
         placeholder="无标题"
-        className="w-full text-3xl font-bold text-gray-900 border-none outline-none mb-4 bg-transparent placeholder-gray-300"
+        className="w-full text-3xl font-bold text-gray-900 border-none outline-none mb-2 bg-transparent placeholder-gray-300"
         aria-label="笔记标题"
       />
 
-      {/* Save status indicator */}
-      <div className="text-xs text-gray-400 mb-3">
-        {saveStatus === 'saving' && '保存中...'}
-        {saveStatus === 'saved' && '已保存'}
-        {saveStatus === 'failed' && '保存失败，正在重试'}
+      {/* Save status */}
+      <div className="flex items-center gap-2 text-xs mb-6">
+        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-medium ${
+          saveStatus === 'saving'
+            ? 'bg-amber-50 text-amber-600 border border-amber-100/50'
+            : saveStatus === 'saved'
+            ? 'bg-emerald-50 text-emerald-600 border border-emerald-100/50'
+            : saveStatus === 'failed'
+            ? 'bg-red-50 text-red-500 border border-red-100/50'
+            : 'bg-gray-50 text-gray-400 border border-gray-100/50'
+        }`}>
+          <span className={`w-1.5 h-1.5 rounded-full ${
+            saveStatus === 'saving' ? 'bg-amber-400 animate-pulse' :
+            saveStatus === 'saved' ? 'bg-emerald-400' :
+            saveStatus === 'failed' ? 'bg-red-400' : 'bg-gray-300'
+          }`} />
+          {saveStatus === 'saving' && '保存中'}
+          {saveStatus === 'saved' && '已保存'}
+          {saveStatus === 'failed' && '保存失败'}
+          {saveStatus === 'idle' && '就绪'}
+        </span>
       </div>
 
-      {/* BubbleMenu - floating toolbar */}
-      <BubbleMenu editor={editor} className="bg-white border border-gray-200 rounded-lg shadow-lg flex p-1 gap-0.5">
-        <BubbleButton
-          active={editor.isActive('bold')}
-          onClick={() => editor.chain().focus().toggleBold().run()}
-          label="B"
-          title="加粗"
-        />
-        <BubbleButton
-          active={editor.isActive('italic')}
-          onClick={() => editor.chain().focus().toggleItalic().run()}
-          label="I"
-          title="斜体"
-        />
-        <BubbleButton
-          active={editor.isActive('strike')}
-          onClick={() => editor.chain().focus().toggleStrike().run()}
-          label="S"
-          title="删除线"
-        />
-        <BubbleButton
-          active={editor.isActive('code')}
-          onClick={() => editor.chain().focus().toggleCode().run()}
-          label="<>"
-          title="行内代码"
-        />
-        <BubbleButton
-          active={editor.isActive('highlight')}
-          onClick={() => editor.chain().focus().toggleHighlight().run()}
-          label="H"
-          title="高亮"
-        />
+      {/* BubbleMenu */}
+      <BubbleMenu
+        editor={editor}
+        className="glass-card rounded-xl flex p-1 gap-0.5 animate-scale-in"
+      >
+        <BubbleButton active={editor.isActive('bold')} onClick={() => editor.chain().focus().toggleBold().run()} label="B" title="加粗" />
+        <BubbleButton active={editor.isActive('italic')} onClick={() => editor.chain().focus().toggleItalic().run()} label="I" title="斜体" />
+        <BubbleButton active={editor.isActive('strike')} onClick={() => editor.chain().focus().toggleStrike().run()} label="S" title="删除线" />
+        <BubbleButton active={editor.isActive('code')} onClick={() => editor.chain().focus().toggleCode().run()} label="<>" title="行内代码" />
+        <BubbleButton active={editor.isActive('highlight')} onClick={() => editor.chain().focus().toggleHighlight().run()} label="H" title="高亮" />
       </BubbleMenu>
 
-      {/* Editor content */}
-      <div className="prose prose-sm max-w-none">
+      {/* Editor */}
+      <div className="prose prose-sm max-w-none prose-headings:text-gray-800 prose-p:text-gray-600 prose-a:text-indigo-500">
         <EditorContent editor={editor} />
       </div>
 
       {/* Slash command menu */}
       {showSlash && filteredCommands.length > 0 && (
-        <div className="absolute bg-white border border-gray-200 rounded-lg shadow-lg py-1 w-48 z-40">
+        <div className="absolute glass-card rounded-xl py-1.5 w-52 z-40 animate-scale-in">
           {filteredCommands.map((cmd) => (
             <button
               key={cmd.label}
               onClick={() => executeSlashCommand(cmd)}
-              className="w-full text-left px-3 py-2 text-sm hover:bg-gray-50 flex items-center gap-2"
+              className="w-full text-left px-3 py-2 text-sm hover:bg-indigo-50/50 flex items-center gap-3 transition-colors duration-150"
             >
-              <span className="w-6 text-center text-gray-400 font-mono text-xs">{cmd.icon}</span>
-              <span>{cmd.label}</span>
+              <span className="w-7 h-7 flex items-center justify-center rounded-lg bg-gray-50 text-gray-400 font-mono text-xs">
+                {cmd.icon}
+              </span>
+              <span className="text-gray-700">{cmd.label}</span>
             </button>
           ))}
         </div>
@@ -198,8 +190,10 @@ function BubbleButton({
     <button
       onClick={onClick}
       title={title}
-      className={`px-2 py-1 text-xs rounded ${
-        active ? 'bg-blue-100 text-blue-700' : 'text-gray-600 hover:bg-gray-100'
+      className={`px-2.5 py-1.5 text-xs rounded-lg font-medium transition-all duration-150 ${
+        active
+          ? 'bg-indigo-100 text-indigo-700'
+          : 'text-gray-500 hover:bg-gray-100/80 hover:text-gray-700'
       }`}
     >
       {label}

@@ -27,14 +27,23 @@ export default function NoteEditPage() {
   }, [id, navigate]);
 
   if (loading || !note) {
-    return <div className="text-center py-12 text-gray-400">加载中...</div>;
+    return (
+      <div className="flex items-center justify-center py-20 animate-pulse-soft">
+        <div className="text-center">
+          <div className="w-8 h-8 border-2 border-indigo-200 border-t-indigo-500 rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-sm text-gray-400">加载中...</p>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <NoteEditor
-      noteId={note.id}
-      initialContent={note.content}
-      initialTitle={note.title}
-    />
+    <div className="animate-fade-in">
+      <NoteEditor
+        noteId={note.id}
+        initialContent={note.content}
+        initialTitle={note.title}
+      />
+    </div>
   );
 }

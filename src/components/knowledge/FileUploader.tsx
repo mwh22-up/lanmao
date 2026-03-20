@@ -8,7 +8,7 @@ import React, { useState, useRef } from 'react';
 import { isSupportedFormat } from '../../services/parserService';
 import { addDocument } from '../../services/kbService';
 
-const MAX_SIZE = 50 * 1024 * 1024; // 50MB
+const MAX_SIZE = 50 * 1024 * 1024;
 
 interface FileUploaderProps {
   onUploadComplete?: () => void;
@@ -76,19 +76,22 @@ export default function FileUploader({ onUploadComplete }: FileUploaderProps) {
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
         onClick={() => inputRef.current?.click()}
-        className={`border-2 border-dashed rounded-lg p-8 text-center cursor-pointer transition-colors ${
+        className={`border-2 border-dashed rounded-2xl p-10 text-center cursor-pointer
+                    transition-all duration-300 ${
           dragging
-            ? 'border-blue-400 bg-blue-50'
-            : 'border-gray-300 hover:border-gray-400'
+            ? 'border-indigo-400 bg-indigo-50/50 scale-[1.01]'
+            : 'border-gray-200/80 hover:border-indigo-300 hover:bg-indigo-50/20'
         }`}
         role="button"
         aria-label="上传文件"
       >
-        <div className="text-3xl mb-2">📁</div>
-        <p className="text-sm text-gray-600">
+        <div className={`text-4xl mb-3 transition-transform duration-300 ${dragging ? 'scale-110' : ''}`}>
+          {uploading ? '⏳' : '📁'}
+        </div>
+        <p className="text-sm text-gray-600 font-medium">
           {uploading ? progress : '拖拽文件到此处，或点击选择文件'}
         </p>
-        <p className="text-xs text-gray-400 mt-1">
+        <p className="text-xs text-gray-400 mt-2">
           支持 PDF、DOCX、PPTX、TXT、Markdown，最大 50MB
         </p>
       </div>
@@ -104,7 +107,7 @@ export default function FileUploader({ onUploadComplete }: FileUploaderProps) {
       />
 
       {error && (
-        <div className="mt-3 px-4 py-2 bg-red-50 text-red-700 text-sm rounded-lg">
+        <div className="mt-3 px-4 py-3 bg-red-50/80 text-red-600 text-sm rounded-xl border border-red-100/50 animate-slide-up">
           {error}
         </div>
       )}
